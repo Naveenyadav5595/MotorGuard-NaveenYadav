@@ -63,6 +63,11 @@ const motorSchema= new Schema(
             type: Number,
             required: [true, "Vibration critical threshold is required"]
           }
+        },
+        pendingCommand: {
+          type: String,
+          enum: ["NONE", "TURN_ON", "TURN_OFF"],
+          default: "NONE"
         }
     },
     {

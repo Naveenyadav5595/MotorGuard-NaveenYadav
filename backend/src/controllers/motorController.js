@@ -231,109 +231,119 @@ export const deleteMotorController= async (req,res)=>{
     }
 };
 
-// for turning offf motor
- export const turnOffController =async (req,res)=>{
-    try{
-      const {motorId}=req.params;
-      const motor = await Motor.findOne({motorId});
-      if(!motor){
-        return res.status(404).json({
-            message:"motor with this Id does not exist"
-        });
-      }
-      if(motor.powerState==="OFF"){
-          return res.status(200).json({
-            message:"motor is already OFF"
-        });
-      }
-      motor.powerState="OFF";
-      await motor.save();
+// // for turning offf motor
 
-      //creating new log
-        const user = await User.findById(req.user.userId);
-      try{
-        const newlog= new Log({
-          userId:req.user.userId,
-          userName:user.username,
-          action:"Motor_TurnedOff",
-          motorId,
-          description:`New Motor with ${motorId} was turned off by user ${user.username}`
-        });
-        await newlog.save();
-      }catch(err){
-        console.error("Audit log error:", err);
-      }
+export const turnOffController = async (req, res) => {
+  try {
+    const { motorId } = req.params;
 
-      // command will be send to esp32 to trun off motorid motor
-    //   const command = {
-    //     "motorId": motor.motorId,
-    //     "command": "TURN_OFF"
-    //   };
+    const motor = await Motor.findOne({ motorId });
 
-      return res.status(200).json(
-        {
-          message:"motor turned OFF successfully",
-          powerState:"OFF"
-        }
-      )
-    }catch(err){
-        return res.status(500).json({
-            message: "Error turning Off motor",
-            powerState:"OFF"
-        });
+    if (!motor) {
+      return res.status(404).json({
+        message: "Motor with this Id does not exist"
+      });
     }
- };
 
+    if (motor.powerState === "OFF" && motor.pendingCommand === "NONE") {
+      return res.status(200).json({
+        message: "Motor is already OFF",
+        powerState: "OFF"
+      });
+    }
+
+    // Store command for ESP32
+    motor.pendingCommand = "TURN_OFF";
+    await motor.save();
+
+    // Creating audit log
+    try {
+      const user = await User.findById(req.user.userId);
+
+      if (user) {
+        const newlog = new Log({
+          userId: req.user.userId,
+          userName: user.username,
+          action: "Motor_TurnedOff",
+          motorId,
+          description: `Motor ${motorId} was commanded to turn OFF by user ${user.username}`
+        });
+
+        await newlog.save();
+      }
+    } catch (err) {
+      console.error("Audit log error:", err);
+    }
+
+    return res.status(200).json({
+      message: "Motor OFF command queued successfully",
+      motorId,
+      command: "TURN_OFF"
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      message: "Error sending OFF command"
+    });
+  }
+};
  // for turning on motor
  
- export const turnOnController =async (req,res)=>{
-    try{
-      const {motorId}=req.params;
-      const motor = await Motor.findOne({motorId});
-      if(!motor){
-        return res.status(404).json({
-            message:"motor with this Id does not exist"
-        });
-      }
-      if(motor.powerState==="ON"){
-          return res.status(200).json({
-            message:"motor is already ON",
-            powerState: "ON"
-        });
-      }
-      motor.powerState="ON";
-      await motor.save();
+ export const turnOnController = async (req, res) => {
+  try {
+    const { motorId } = req.params;
 
-      //creating new log
-        const user = await User.findById(req.user.userId);
-      try{
-        const newlog= new Log({
-          userId:req.user.userId,
-          userName:user.username,
-          action:"Motor_TurnedOn",
-          motorId,
-          description:`New Motor with ${motorId} was turned on by user ${user.username}`
-        });
-        await newlog.save();
-      }catch(err){
-        console.error("Audit log error:", err);
-      }
-   
-      // command will be send to esp32 to trun on motorid motor
-    //   const command = {
-    //     "motorId": motor.motorId,
-    //     "command": "TURN_ON"
-    //   };
+    const motor = await Motor.findOne({ motorId });
 
-      return res.status(200).json(
-        {
-          message:"motor turned ON successfully",
-          powerState: "ON"
-        }
-      )
-    }catch(err){
-        return res.status(500).json({
-            message: "Error turning ON motor",
-        });
+    if (!motor) {
+      return res.status(404).json({
+        message: "Motor with this Id does not exist"
+      });
     }
- };
+
+    if (motor.powerState === "ON" && motor.pendingCommand === "NONE") {
+      return res.status(200).json({
+        message: "Motor is already ON",
+        powerState: "ON"
+      });
+    }
+
+    // Store command for ESP32
+    motor.pendingCommand = "TURN_ON";
+    await motor.save();
+
+    // Creating audit log
+    try {
+      const user = await User.findById(req.user.userId);
+
+      if (user) {
+        const newlog = new Log({
+          userId: req.user.userId,
+          userName: user.username,
+          action: "Motor_TurnedOn",
+          motorId,
+          description: `Motor ${motorId} was commanded to turn ON by user ${user.username}`
+        });
+
+        await newlog.save();
+      }
+    } catch (err) {
+      console.error("Audit log error:", err);
+    }
+
+    return res.status(200).json({
+      message: "Motor ON command queued successfully",
+      motorId,
+      command: "TURN_ON"
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      message: "Error sending ON command"
+    });
+  }
+};

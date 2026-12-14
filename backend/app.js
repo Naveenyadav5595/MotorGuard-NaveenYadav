@@ -17,6 +17,15 @@ import { Server } from "socket.io";
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors(  { origin: process.env.FRONTEND_URL} ) );
+// const allowedOrigins = [
+//   "https://motorguard-frontend.onrender.com",
+//   "http://localhost:5173"
+// ];
+
+// app.use(cors({
+//   origin: allowedOrigins,
+//   credentials: true
+// }));
 
 const server = http.createServer(app);
 
@@ -25,6 +34,12 @@ const io = new Server(server, {
     origin: process.env.FRONTEND_URL,
   },
 });
+// const io = new Server(server, {
+//   cors: {
+//     origin: allowedOrigins,
+//     credentials: true
+//   }
+// });
 
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);

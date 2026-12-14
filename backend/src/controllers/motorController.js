@@ -231,7 +231,125 @@ export const deleteMotorController= async (req,res)=>{
     }
 };
 
-// // for turning offf motor
+// // // for turning offf motor
+
+// export const turnOffController = async (req, res) => {
+//   try {
+//     const { motorId } = req.params;
+
+//     const motor = await Motor.findOne({ motorId });
+
+//     if (!motor) {
+//       return res.status(404).json({
+//         message: "Motor with this Id does not exist"
+//       });
+//     }
+
+//     if (motor.powerState === "OFF" && motor.pendingCommand === "NONE") {
+//       return res.status(200).json({
+//         message: "Motor is already OFF",
+//         powerState: "OFF"
+//       });
+//     }
+
+//     // Store command for ESP32
+//     motor.pendingCommand = "TURN_OFF";
+//     await motor.save();
+
+//     // Creating audit log
+//     try {
+//       const user = await User.findById(req.user.userId);
+
+//       if (user) {
+//         const newlog = new Log({
+//           userId: req.user.userId,
+//           userName: user.username,
+//           action: "Motor_TurnedOff",
+//           motorId,
+//           description: `Motor ${motorId} was commanded to turn OFF by user ${user.username}`
+//         });
+
+//         await newlog.save();
+//       }
+//     } catch (err) {
+//       console.error("Audit log error:", err);
+//     }
+
+//     return res.status(200).json({
+//       message: "Motor OFF command queued successfully",
+//       motorId,
+//       command: "TURN_OFF"
+//     });
+
+//   } catch (err) {
+//     console.error(err);
+
+//     return res.status(500).json({
+//       message: "Error sending OFF command"
+//     });
+//   }
+// };
+//  // for turning on motor
+ 
+//  export const turnOnController = async (req, res) => {
+//   try {
+//     const { motorId } = req.params;
+
+//     const motor = await Motor.findOne({ motorId });
+
+//     if (!motor) {
+//       return res.status(404).json({
+//         message: "Motor with this Id does not exist"
+//       });
+//     }
+
+//     if (motor.powerState === "ON" && motor.pendingCommand === "NONE") {
+//       return res.status(200).json({
+//         message: "Motor is already ON",
+//         powerState: "ON"
+//       });
+//     }
+
+//     // Store command for ESP32
+//     motor.pendingCommand = "TURN_ON";
+//     await motor.save();
+
+//     // Creating audit log
+//     try {
+//       const user = await User.findById(req.user.userId);
+
+//       if (user) {
+//         const newlog = new Log({
+//           userId: req.user.userId,
+//           userName: user.username,
+//           action: "Motor_TurnedOn",
+//           motorId,
+//           description: `Motor ${motorId} was commanded to turn ON by user ${user.username}`
+//         });
+
+//         await newlog.save();
+//       }
+//     } catch (err) {
+//       console.error("Audit log error:", err);
+//     }
+
+//     return res.status(200).json({
+//       message: "Motor ON command queued successfully",
+//       motorId,
+//       command: "TURN_ON"
+//     });
+
+//   } catch (err) {
+//     console.error(err);
+
+//     return res.status(500).json({
+//       message: "Error sending ON command"
+//     });
+//   }
+// };
+
+
+ // for turning off motor
 
 export const turnOffController = async (req, res) => {
   try {
@@ -254,6 +372,7 @@ export const turnOffController = async (req, res) => {
 
     // Store command for ESP32
     motor.pendingCommand = "TURN_OFF";
+    motor.pendingCommandAt = new Date();
     await motor.save();
 
     // Creating audit log
@@ -289,9 +408,11 @@ export const turnOffController = async (req, res) => {
     });
   }
 };
- // for turning on motor
- 
- export const turnOnController = async (req, res) => {
+
+
+// for turning on motor
+
+export const turnOnController = async (req, res) => {
   try {
     const { motorId } = req.params;
 
@@ -312,6 +433,7 @@ export const turnOffController = async (req, res) => {
 
     // Store command for ESP32
     motor.pendingCommand = "TURN_ON";
+    motor.pendingCommandAt = new Date();
     await motor.save();
 
     // Creating audit log

@@ -68,6 +68,10 @@ const motorSchema= new Schema(
           type: String,
           enum: ["NONE", "TURN_ON", "TURN_OFF"],
           default: "NONE"
+        },
+        pendingCommandAt: {
+         type: Date,
+         default: null
         }
     },
     {
